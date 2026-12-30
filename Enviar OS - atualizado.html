@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a2a23">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Enviar OS">
+<title>Ordem de Serviço</title>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("os-theme");
+      if (!t) t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    } catch (e) {}
+  })();
+</script>
+<style>
+  :root {
+    --bg-1: #0a2a23;
+    --bg-2: #0e4235;
+    --ink: #14211d;
+    --ink-soft: #5f6f69;
+    --line: #e2e8e5;
+    --field: #ffffff;
+    --panel: #f6faf8;
+    --accent: #0f8f5f;
+    --accent-2: #0b6f4a;
+    --ring: rgba(15, 143, 95, .16);
+    --radius: 14px;
+    --shadow: 0 22px 55px rgba(3, 20, 15, .38);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 85% -12%, rgba(34, 195, 94, .16), transparent 60%),
+      radial-gradient(900px 500px at -10% 120%, rgba(15, 143, 95, .22), transparent 55%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 22px 14px calc(96px + env(safe-area-inset-bottom));
+    touch-action: manipulation;
+  }
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: #fff;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    align-self: flex-start;
+    overflow: hidden;
+  }
+
+  /* Cabeçalho */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 22px 20px;
+    background: linear-gradient(135deg, #0c352c, #0f4a3b);
+    color: #fff;
+  }
+  .logo {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #1fae74, #0e8f5f);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
+  }
+  .logo svg { width: 26px; height: 26px; }
+  .brand h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: .2px; }
+  .brand .sub { margin: 2px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, .78); }
+  .pill {
+    margin-left: auto;
+    font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+    background: rgba(255, 255, 255, .13);
+    border: 1px solid rgba(255, 255, 255, .22);
+    padding: 6px 10px; border-radius: 999px;
+    color: #dff5ea; white-space: nowrap;
+  }
+
+  .content { padding: 20px 22px 8px; }
+
+  /* Abas */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px 22px 0;
+    background: #fff;
+  }
+  .tab {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab.ativo {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: #047857;
+    color: #fff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .20);
+  }
+  [data-theme="dark"] .tabs { background: #0c1f1a; }
+  [data-theme="dark"] .tab { color: #cfe3db; }
+  [data-theme="dark"] .tab.ativo {
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    border-color: #a7f3c6;
+    color: #04231a;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, .35);
+  }
+
+  label.field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 22px 0 9px;
+  }
+  .content > label.field:first-child { margin-top: 2px; }
+  .opc {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    font-size: 11.5px;
+    color: #9aa7a1;
+  }
+
+  input[type="text"],
+  input[type="date"] {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--field);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    min-height: 48px;
+  }
+  input[type="text"]:focus,
+  input[type="date"]:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
+  input::placeholder, textarea::placeholder { color: #b3bdb8; }
+
+  /* Chips de seleção */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; flex: 0 0 auto; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 15px;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #3a4a44;
+    background: var(--panel);
+    cursor: pointer;
+    user-select: none;
+    transition: all .13s;
+  }
+  .chip:hover span { border-color: #bcd3c9; background: #eef6f2; }
+  .chip input:checked + span {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: #047857;
+    color: #fff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .30), 0 8px 16px rgba(5, 150, 105, .35);
+  }
+  .chip:active span { transform: scale(.97); }
+
+  /* Linha da OS + letras */
+  .os-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+  .os-row input[type="text"] { flex: 1 1 150px; min-width: 0; }
+  .os-letras { display: flex; gap: 6px; }
+  .mini {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    background: var(--panel);
+    color: #3a4a44;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .13s;
+  }
+  .mini:hover { border-color: #bcd3c9; background: #eef6f2; }
+  .mini.ativo {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: #047857;
+    color: #fff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .30), 0 8px 16px rgba(5, 150, 105, .35);
+  }
+
+  .sep { height: 1px; background: var(--line); margin: 24px 0 4px; }
+
+  /* Upload da foto */
+  .file-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px dashed #c3d2cb;
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    background: var(--panel);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .file-box .ic { width: 24px; height: 24px; color: var(--accent); }
+  .file-box:hover { border-color: var(--accent); background: #eef7f3; }
+  .file-box input { display: none; }
+  #preview {
+    display: none;
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin-top: 12px;
+    background: #eef3f1;
+    border: 1px solid var(--line);
+  }
+
+  #obs {
+    width: 100%;
+    min-height: 84px;
+    padding: 13px 15px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--field);
+    outline: none;
+    resize: vertical;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #obs:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
+
+  /* Pré-visualização estilo mensagem */
+  .preview-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 26px 0 10px;
+  }
+  .chat {
+    background: linear-gradient(180deg, #e9f3ee, #e2efe8);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  #msg {
+    width: 100%;
+    min-height: 140px;
+    padding: 13px 15px;
+    border: none;
+    border-radius: 12px 12px 12px 4px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(20, 40, 30, .08);
+    font-family: inherit;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #1d2a25;
+    resize: vertical;
+  }
+
+  /* Barra de ações */
+  .actions {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(255, 255, 255, .93);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+  }
+  .actions .inner { width: 100%; max-width: 560px; display: flex; gap: 10px; }
+  button {
+    border: none;
+    border-radius: 13px;
+    padding: 15px 18px;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 52px;
+    font-family: inherit;
+    transition: transform .06s, box-shadow .15s, background .15s;
+  }
+  button:active { transform: scale(.985); }
+  .btn-primary {
+    flex: 2;
+    color: #fff;
+    background: linear-gradient(135deg, #22c35e, #0f9d58);
+    box-shadow: 0 8px 18px rgba(15, 157, 88, .35);
+  }
+  .btn-copy {
+    flex: 1;
+    color: var(--accent-2);
+    background: #eef5f2;
+    border: 1.5px solid #dbe8e2;
+  }
+  .btn-limpar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    margin: 18px 0 4px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #b83b3b;
+    background: #fff5f5;
+    border: 1.5px solid #f2d6d6;
+    border-radius: 12px;
+  }
+  .btn-limpar .ic { width: 18px; height: 18px; flex: 0 0 auto; }
+  .btn-limpar:hover,
+  .btn-limpar:focus-visible {
+    color: #c62828;
+    border-color: #e8bcbc;
+    background: #fdecec;
+  }
+
+  .scroll-nav {
+    position: fixed;
+    right: 16px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 20;
+  }
+  .btn-scroll {
+    width: 48px;
+    height: 48px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid #cfe0d8;
+    background: rgba(255, 255, 255, .96);
+    color: var(--accent-2);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 20px rgba(10, 42, 35, .18);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity .18s, transform .18s, background .15s;
+  }
+  .btn-scroll.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .btn-scroll:hover { background: #eef7f3; }
+  .btn-scroll svg { width: 22px; height: 22px; }
+
+  .toast {
+    position: fixed;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #0c352c;
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 10;
+    max-width: 90vw;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .3);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .wa-hint { text-align: center; font-size: 12.5px; color: var(--ink-soft); margin: 12px 0 2px; }
+  .wa-hint a { color: var(--accent-2); font-weight: 700; text-decoration: none; }
+  .wa-hint a:hover { text-decoration: underline; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 420px) {
+    body { padding: 12px 10px calc(96px + env(safe-area-inset-bottom)); }
+    .card { border-radius: 16px; }
+    .brand { padding: 18px 16px 16px; }
+    .content { padding: 16px 16px 8px; }
+    .chip span { padding: 9px 12px; font-size: 13.5px; }
+    .mini { min-width: 40px; }
+    .actions .inner { gap: 8px; }
+    button { padding: 14px 12px; font-size: 15px; }
+  }
+
+  /* Botão de tema */
+  .theme-toggle {
+    flex: 0 0 auto;
+    margin-left: 8px;
+    width: 38px;
+    height: 38px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .25);
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { background: rgba(255, 255, 255, .22); }
+  .theme-toggle svg { width: 20px; height: 20px; }
+  .theme-toggle .ic-sun { display: none; }
+  [data-theme="dark"] .theme-toggle .ic-moon { display: none; }
+  [data-theme="dark"] .theme-toggle .ic-sun { display: block; }
+
+  /* Modo noturno */
+  [data-theme="dark"] {
+    --bg-1: #06120f;
+    --bg-2: #0a2019;
+    --ink: #e8f3ef;
+    --ink-soft: #93a8a0;
+    --line: #24413a;
+    --field: #10261f;
+    --panel: #102720;
+    --accent: #34d38a;
+    --accent-2: #55e3a3;
+    --ring: rgba(52, 211, 138, .22);
+    --shadow: 0 22px 55px rgba(0, 0, 0, .6);
+  }
+  [data-theme="dark"] body {
+    background:
+      radial-gradient(1200px 600px at 85% -12%, rgba(34, 195, 94, .10), transparent 60%),
+      radial-gradient(900px 500px at -10% 120%, rgba(15, 143, 95, .16), transparent 55%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+  }
+  [data-theme="dark"] .card { background: #0c1f1a; }
+  [data-theme="dark"] .brand { background: linear-gradient(135deg, #081a15, #0c332a); }
+  [data-theme="dark"] .opc { color: #7e938b; }
+  [data-theme="dark"] input::placeholder,
+  [data-theme="dark"] textarea::placeholder { color: #6f857d; }
+  [data-theme="dark"] .chip span { color: #cfe3db; }
+  [data-theme="dark"] .chip:hover span { border-color: #2f5a4f; background: #15342c; }
+  [data-theme="dark"] .mini { color: #cfe3db; }
+  [data-theme="dark"] .mini:hover { border-color: #2f5a4f; background: #15342c; }
+  [data-theme="dark"] .chip input:checked + span,
+  [data-theme="dark"] .mini.ativo {
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    border-color: #a7f3c6;
+    color: #04231a;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, .45), 0 8px 16px rgba(0, 0, 0, .5);
+  }
+  [data-theme="dark"] .file-box { border-color: #2c4a42; }
+  [data-theme="dark"] .file-box:hover { border-color: var(--accent); background: #123029; }
+  [data-theme="dark"] #preview { background: #0b1d18; }
+  [data-theme="dark"] .chat { background: linear-gradient(180deg, #0e241e, #0a1c17); }
+  [data-theme="dark"] #msg { background: #0f241e; color: #e8f3ef; box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
+  [data-theme="dark"] .actions { background: rgba(8, 24, 20, .92); }
+  [data-theme="dark"] .btn-copy { background: #123029; border-color: #24413a; color: var(--accent-2); }
+  [data-theme="dark"] .btn-limpar { color: #ff9b9b; background: #2a1416; border-color: #5a2a2d; }
+  [data-theme="dark"] .btn-limpar:hover,
+  [data-theme="dark"] .btn-limpar:focus-visible { background: #35181a; border-color: #7a3a3f; color: #ffb3b3; }
+  [data-theme="dark"] .btn-scroll { background: rgba(16, 38, 31, .96); border-color: #2d5248; color: #7ae6b6; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+  [data-theme="dark"] .btn-scroll:hover { background: #15342c; }
+
+  @media (max-width: 420px) {
+    .brand { gap: 10px; }
+    .theme-toggle { width: 34px; height: 34px; margin-left: 4px; }
+    .pill { font-size: 9px; padding: 5px 8px; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <header class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="14" r="3.2"></circle>
+          <circle cx="18" cy="14" r="3.2"></circle>
+          <path d="M9.2 14h5.6"></path>
+          <path d="M2.8 14 4 9.6A2 2 0 0 1 6 8h1"></path>
+          <path d="M21.2 14 20 9.6A2 2 0 0 0 18 8h-1"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>Ordem de Serviço</h1>
+        <p class="sub">Óptica • Pedido de lentes</p>
+      </div>
+      <span class="pill">Curitiba</span>
+      <button type="button" id="themeToggle" class="theme-toggle" aria-label="Ativar modo noturno" title="Modo noturno">
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+        </svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab ativo" data-aba="os">Pedido OS</button>
+      <button type="button" class="tab" data-aba="atraso">Atrasados</button>
+    </div>
+
+    <div class="content">
+      <div id="abaOS">
+      <label class="field" for="os">Número da OS <span class="opc">(A–E opcional)</span></label>
+      <div class="os-row">
+        <input id="os" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ex.: 12345" autocomplete="off">
+        <div class="os-letras">
+          <button type="button" class="mini" data-letra="A">A</button>
+          <button type="button" class="mini" data-letra="B">B</button>
+          <button type="button" class="mini" data-letra="C">C</button>
+          <button type="button" class="mini" data-letra="D">D</button>
+          <button type="button" class="mini" data-letra="E">E</button>
+        </div>
+      </div>
+
+      <label class="field">Tipo de lente</label>
+      <div class="chips" id="grupoTipo">
+        <label class="chip"><input type="radio" name="tipo" value="Multi"><span>Multi</span></label>
+        <label class="chip"><input type="radio" name="tipo" value="VS"><span>VS</span></label>
+        <label class="chip"><input type="radio" name="tipo" value="Bifocal"><span>Bifocal</span></label>
+        <label class="chip"><input type="radio" name="tipo" value="Lente de Contato"><span>Lente de Contato</span></label>
+      </div>
+
+      <div id="blocoBifocal" class="hidden">
+        <label class="field" for="nomeBifocal">Nome da lente bifocal</label>
+        <input id="nomeBifocal" type="text" placeholder="Ex.: Flat Top, Ultex..." autocomplete="off">
+      </div>
+
+      <div id="blocoLinha">
+        <label class="field">Linha da lente</label>
+        <div class="chips" id="grupoLinha">
+          <label class="chip"><input type="radio" name="linha" value="Light"><span>Light</span></label>
+          <label class="chip"><input type="radio" name="linha" value="Blue UV"><span>Blue UV</span></label>
+          <label class="chip"><input type="radio" name="linha" value="Blue HD"><span>Blue HD</span></label>
+          <label class="chip"><input type="radio" name="linha" value="Blue HD 1.56 Blue UV"><span>Blue HD 1.56 Blue UV</span></label>
+          <label class="chip"><input type="radio" name="linha" value="Prevent HD"><span>Prevent HD</span></label>
+          <label class="chip"><input type="radio" name="linha" value="Classic"><span>Classic</span></label>
+          <label class="chip"><input type="radio" name="linha" value="Prime"><span>Prime</span></label>
+          <label class="chip"><input type="radio" name="linha" value="Varilux"><span>Varilux</span></label>
+        </div>
+
+        <div id="blocoVarilux" class="hidden">
+          <label class="field" for="nomeVarilux">Tipo de Varilux</label>
+          <input id="nomeVarilux" type="text" placeholder="Ex.: Comfort, Physio, Liberty..." autocomplete="off">
+        </div>
+
+        <label class="field">Índice de refração <span class="opc">(opcional)</span></label>
+        <div class="chips" id="grupoIndice">
+          <label class="chip"><input type="radio" name="indice" value="Poli"><span>Poli</span></label>
+          <label class="chip"><input type="radio" name="indice" value="1.61"><span>1.61</span></label>
+          <label class="chip"><input type="radio" name="indice" value="1.67"><span>1.67</span></label>
+          <label class="chip"><input type="radio" name="indice" value="1.74"><span>1.74</span></label>
+          <label class="chip"><input type="radio" name="indice" value="Cil Est"><span>Cil Est</span></label>
+        </div>
+
+        <label class="field">Foto <span class="opc">(opcional)</span></label>
+        <div class="chips" id="grupoFoto">
+          <label class="chip"><input type="radio" name="foto" value="Foto"><span>Foto</span></label>
+          <label class="chip"><input type="radio" name="foto" value="Trans"><span>Trans</span></label>
+        </div>
+
+        <div id="blocoTrans" class="hidden">
+          <label class="field" for="nomeTrans">Nome da lente Trans</label>
+          <input id="nomeTrans" type="text" placeholder="Ex.: Transitions Gen S, Brown..." autocomplete="off">
+        </div>
+
+        <label class="field">Acabamento</label>
+        <div class="chips" id="grupoAcabamento">
+          <label class="chip"><input type="radio" name="acabamento" value="Incolor"><span>Incolor</span></label>
+          <label class="chip"><input type="radio" name="acabamento" value="Com antireflexo"><span>Com antireflexo</span></label>
+        </div>
+
+        <label class="field">Coloração <span class="opc">(opcional)</span></label>
+        <label class="chip"><input type="checkbox" id="temCor"><span>Com coloração</span></label>
+
+        <div id="blocoCor" class="hidden">
+          <label class="field" for="cor">Cor</label>
+          <input id="cor" type="text" placeholder="Ex.: Cinza, Marrom, G15" autocomplete="off">
+
+          <label class="field">Tipo de coloração</label>
+          <div class="chips" id="grupoTingimento">
+            <label class="chip"><input type="radio" name="tingimento" value="Total"><span>Total</span></label>
+            <label class="chip"><input type="radio" name="tingimento" value="Degradê"><span>Degradê</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div id="blocoArmacao">
+        <label class="field">Tipo de armação</label>
+        <div class="chips" id="grupoArmacao">
+          <label class="chip"><input type="radio" name="armação" value="Acetato"><span>Acetato</span></label>
+          <label class="chip"><input type="radio" name="armação" value="Acetato Clip-on"><span>Acetato Clip-on</span></label>
+          <label class="chip"><input type="radio" name="armação" value="Metal"><span>Metal</span></label>
+          <label class="chip"><input type="radio" name="armação" value="Metal Clip-on"><span>Metal Clip-on</span></label>
+          <label class="chip"><input type="radio" name="armação" value="Fio de Nylon"><span>Fio de Nylon</span></label>
+          <label class="chip"><input type="radio" name="armação" value="Balgriff"><span>Balgriff</span></label>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <label class="field">Foto (receita + armação + OS)</label>
+      <label class="file-box" for="foto">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1L9 4h6l1.5 2h1A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"></path>
+          <circle cx="12" cy="12.5" r="3.2"></circle>
+        </svg>
+        Toque para tirar/escolher a foto
+        <input id="foto" type="file" accept="image/*">
+      </label>
+      <img id="preview" alt="Pré-visualização da foto">
+
+      <label class="field" for="obs">Observação <span class="opc">(opcional)</span></label>
+      <textarea id="obs" placeholder="Escreva uma observação, se precisar"></textarea>
+
+      <div class="preview-title">Mensagem que será enviada</div>
+      <div class="chat">
+        <textarea id="msg" readonly></textarea>
+      </div>
+      <p class="wa-hint">Não abriu o compartilhamento? <a id="waLink" href="#" rel="noopener">Abrir direto no WhatsApp</a></p>
+      <button type="button" id="btnLimpar" class="btn-limpar">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18"></path>
+          <path d="M8 6V4h8v2"></path>
+          <path d="M19 6l-1 14H6L5 6"></path>
+          <path d="M10 11v5M14 11v5"></path>
+        </svg>
+        Limpar dados
+      </button>
+      </div>
+
+      <div id="abaAtraso" class="hidden">
+        <label class="field">Situação</label>
+        <div class="chips" id="grupoSemAtraso">
+          <label class="chip"><input type="checkbox" id="semAtraso"><span>Sem atraso</span></label>
+        </div>
+
+        <div id="camposAtraso">
+          <label class="field" for="atLoja">Loja</label>
+          <input id="atLoja" type="text" value="Curitiba" readonly>
+
+          <label class="field" for="atOs">OS</label>
+          <input id="atOs" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ex.: 2432960" autocomplete="off">
+
+          <label class="field">Laboratório</label>
+          <div class="chips" id="grupoLab">
+            <label class="chip"><input type="radio" name="lab" value="Braslab"><span>Braslab</span></label>
+            <label class="chip"><input type="radio" name="lab" value="Foco"><span>Foco</span></label>
+            <label class="chip"><input type="radio" name="lab" value="Visco"><span>Visco</span></label>
+          </div>
+
+          <label class="field" for="atVenda">Data de venda</label>
+          <input id="atVenda" type="date">
+
+          <label class="field" for="atRetirada">Data retirada</label>
+          <input id="atRetirada" type="date">
+
+          <label class="field">Previsão</label>
+          <div class="chips" id="grupoSemPrevisão">
+            <label class="chip"><input type="checkbox" id="semPrevisão"><span>Sem previsão</span></label>
+          </div>
+          <div id="blocoPrevisãoData">
+            <input id="atPrevisão" type="date">
+          </div>
+
+          <label class="field">Cliente avisado</label>
+          <div class="chips" id="grupoAvisado">
+            <label class="chip"><input type="radio" name="avisado" value="SIM"><span>SIM</span></label>
+            <label class="chip"><input type="radio" name="avisado" value="NÃO"><span>NÃO</span></label>
+          </div>
+        </div>
+
+        <div class="preview-title">Mensagem que será enviada</div>
+        <div class="chat">
+          <textarea id="msgAtraso" readonly></textarea>
+        </div>
+        <p class="wa-hint">Não abriu o compartilhamento? <a id="waLinkAtraso" href="#" rel="noopener">Abrir direto no WhatsApp</a></p>
+        <button type="button" id="btnLimparAtraso" class="btn-limpar">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="M19 6l-1 14H6L5 6"></path>
+            <path d="M10 11v5M14 11v5"></path>
+          </svg>
+          Limpar dados
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-nav">
+    <button type="button" id="btnTopo" class="btn-scroll" aria-label="Voltar ao início" title="Voltar ao início">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5"></path>
+        <path d="m5 12 7-7 7 7"></path>
+      </svg>
+    </button>
+    <button type="button" id="btnFim" class="btn-scroll" aria-label="Ir para o final" title="Ir para o final">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14"></path>
+        <path d="m19 12-7 7-7-7"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="actions">
+    <div class="inner">
+      <button id="btnPrimary" class="btn-primary" type="button">Compartilhar</button>
+      <button class="btn-copy" type="button" onclick="copiar()">Copiar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Texto copiado!</div>
+
+<script>
+  const elOs = document.getElementById("os");
+  const elMsg = document.getElementById("msg");
+  const elObs = document.getElementById("obs");
+  const blocoArmacao = document.getElementById("blocoArmacao");
+  const blocoLinha = document.getElementById("blocoLinha");
+  const grupoLinha = document.getElementById("grupoLinha");
+  const chkCor = document.getElementById("temCor");
+  const blocoCor = document.getElementById("blocoCor");
+  const elCor = document.getElementById("cor");
+  const grupoTingimento = document.getElementById("grupoTingimento");
+  const btnPrimary = document.getElementById("btnPrimary");
+  const btnLimpar = document.getElementById("btnLimpar");
+  const elLink = document.getElementById("waLink");
+  const blocoBifocal = document.getElementById("blocoBifocal");
+  const elNomeBifocal = document.getElementById("nomeBifocal");
+  const blocoTrans = document.getElementById("blocoTrans");
+  const elNomeTrans = document.getElementById("nomeTrans");
+  const blocoVarilux = document.getElementById("blocoVarilux");
+  const elNomeVarilux = document.getElementById("nomeVarilux");
+  const LAB_WHATSAPP = "5541987878112";
+  let fotoFile = null;
+  let letraOS = "";
+
+  // --- Atrasados ---
+  const elMsgAtraso = document.getElementById("msgAtraso");
+  const elLinkAtraso = document.getElementById("waLinkAtraso");
+  const chkSemAtraso = document.getElementById("semAtraso");
+  const camposAtraso = document.getElementById("camposAtraso");
+  const atLoja = document.getElementById("atLoja");
+  const atOs = document.getElementById("atOs");
+  const atVenda = document.getElementById("atVenda");
+  const atRetirada = document.getElementById("atRetirada");
+  const atPrevisão = document.getElementById("atPrevisão");
+  const chkSemPrevisão = document.getElementById("semPrevisão");
+  const blocoPrevisãoData = document.getElementById("blocoPrevisãoData");
+  const btnLimparAtraso = document.getElementById("btnLimparAtraso");
+  let abaAtual = "os";
+
+  function fmtData(v) {
+    if (!v) return "";
+    const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return m[3] + "." + m[2];
+    return v;
+  }
+
+  function selecionarAba(nome) {
+    abaAtual = nome;
+    document.querySelectorAll(".tab[data-aba]").forEach(function (b) {
+      b.classList.toggle("ativo", b.dataset.aba === nome);
+    });
+    document.getElementById("abaOS").classList.toggle("hidden", nome !== "os");
+    document.getElementById("abaAtraso").classList.toggle("hidden", nome !== "atraso");
+    toggleScrollNav();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function atualizarAtraso() {
+    const sem = chkSemAtraso.checked;
+    camposAtraso.classList.toggle("hidden", sem);
+    const semPrev = chkSemPrevisão.checked;
+    blocoPrevisãoData.classList.toggle("hidden", semPrev);
+    if (semPrev) atPrevisão.value = "";
+    const linhas = [];
+    if (sem) {
+      linhas.push("Bom dia");
+      linhas.push("");
+      linhas.push("Curitiba");
+      linhas.push("Sem atraso");
+    } else {
+      const lab = selecionado("lab");
+      const avisado = selecionado("avisado");
+      linhas.push("*Controle de serviços atrasados*");
+      linhas.push("");
+      linhas.push("Loja: Curitiba");
+      linhas.push("Os: " + (atOs.value.trim() || "(não informado)"));
+      linhas.push("Laboratório: " + (lab || "(não informado)"));
+      linhas.push("Data de venda: " + (fmtData(atVenda.value) || "(não informado)"));
+      linhas.push("Data retirada: " + (fmtData(atRetirada.value) || "(não informado)"));
+      linhas.push("Previsão: " + (semPrev ? "Sem previsão" : (fmtData(atPrevisão.value) || "(não informado)")));
+      linhas.push("Cliente avisado: " + (avisado || "(não informado)"));
+    }
+    elMsgAtraso.value = linhas.join("\n");
+    if (elLinkAtraso) elLinkAtraso.href = urlWhatsappTexto(elMsgAtraso.value);
+  }
+
+  function limparAtraso() {
+    if (!confirm("Limpar todos os dados preenchidos?")) return;
+    chkSemAtraso.checked = false;
+    chkSemPrevisão.checked = false;
+    [atOs, atVenda, atRetirada, atPrevisão].forEach(function (el) { el.value = ""; });
+    atLoja.value = "Curitiba";
+    document.querySelectorAll('input[name="lab"], input[name="avisado"]').forEach(function (i) { i.checked = false; });
+    syncRadioWasChecked();
+    atualizarAtraso();
+    mostrarToast("Dados limpos!");
+  }
+
+  const podeCompartilhar = !!navigator.share;
+
+  function urlWhatsappTexto(texto) {
+    const t = encodeURIComponent(texto);
+    if (LAB_WHATSAPP) return "https://wa.me/" + LAB_WHATSAPP + "?text=" + t;
+    return "whatsapp://send?text=" + t;
+  }
+
+  function urlWhatsapp() {
+    return urlWhatsappTexto(elMsg.value);
+  }
+
+  function selecionado(nome) {
+    const el = document.querySelector('input[name="' + nome + '"]:checked');
+    return el ? el.value : "";
+  }
+
+  function habilitarDeselecaoRadio() {
+    function marcar(r) { r.dataset.waschecked = r.checked ? "1" : "0"; }
+    document.querySelectorAll('input[type="radio"]').forEach(function (r) {
+      marcar(r);
+      r.addEventListener("pointerdown", function () { marcar(this); });
+      r.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") marcar(this); });
+      r.addEventListener("click", function () {
+        const name = this.name;
+        if (this.dataset.waschecked === "1") {
+          this.checked = false;
+          document.querySelectorAll('input[type="radio"][name="' + name + '"]').forEach(marcar);
+          this.dispatchEvent(new Event("change", { bubbles: true }));
+          return;
+        }
+        document.querySelectorAll('input[type="radio"][name="' + name + '"]').forEach(marcar);
+      });
+    });
+  }
+  function syncRadioWasChecked() {
+    document.querySelectorAll('input[type="radio"]').forEach(function (r) { r.dataset.waschecked = r.checked ? "1" : "0"; });
+  }
+
+  function limparLinha() {
+    grupoLinha.querySelectorAll('input[name="linha"]').forEach(i => i.checked = false);
+    document.querySelectorAll('input[name="indice"]').forEach(i => i.checked = false);
+    document.querySelectorAll('input[name="acabamento"]').forEach(i => i.checked = false);
+    document.querySelectorAll('input[name="foto"]').forEach(i => i.checked = false);
+    chkCor.checked = false;
+    elCor.value = "";
+    grupoTingimento.querySelectorAll('input[name="tingimento"]').forEach(i => i.checked = false);
+    if (elNomeTrans) elNomeTrans.value = "";
+    if (blocoTrans) blocoTrans.classList.add("hidden");
+    if (elNomeVarilux) elNomeVarilux.value = "";
+    if (blocoVarilux) blocoVarilux.classList.add("hidden");
+    syncRadioWasChecked();
+  }
+
+  function limparTudo() {
+    if (!confirm("Limpar todos os dados preenchidos?")) return;
+    elOs.value = "";
+    elObs.value = "";
+    letraOS = "";
+    document.querySelectorAll(".mini").forEach(function (b) { b.classList.remove("ativo"); });
+    document.querySelectorAll('input[type="radio"]').forEach(function (i) { i.checked = false; });
+    chkCor.checked = false;
+    elCor.value = "";
+    if (elNomeBifocal) elNomeBifocal.value = "";
+    if (elNomeTrans) elNomeTrans.value = "";
+    if (elNomeVarilux) elNomeVarilux.value = "";
+    const elFoto = document.getElementById("foto");
+    if (elFoto) elFoto.value = "";
+    fotoFile = null;
+    const img = document.getElementById("preview");
+    if (img) { img.removeAttribute("src"); img.style.display = "none"; }
+    syncRadioWasChecked();
+    atualizar();
+    mostrarToast("Dados limpos!");
+  }
+
+  function atualizar() {
+    const tipo = selecionado("tipo");
+    const contato = tipo === "Lente de Contato";
+    const bifocal = tipo === "Bifocal";
+
+    if (contato) { blocoLinha.classList.add("hidden"); limparLinha(); }
+    else { blocoLinha.classList.remove("hidden"); }
+    blocoArmacao.classList.toggle("hidden", contato);
+    blocoBifocal.classList.toggle("hidden", !bifocal);
+    if (!bifocal && elNomeBifocal) elNomeBifocal.value = "";
+
+    const linha = contato ? "" : selecionado("linha");
+    const indice = contato ? "" : selecionado("indice");
+    const acabamento = contato ? "" : selecionado("acabamento");
+    const foto = contato ? "" : selecionado("foto");
+    const usarCor = chkCor.checked && !contato;
+    const tingimento = usarCor ? selecionado("tingimento") : "";
+    const armação = selecionado("armação");
+    const nomeBifocal = (bifocal && elNomeBifocal) ? elNomeBifocal.value.trim() : "";
+    const nomeTrans = (foto === "Trans" && elNomeTrans) ? elNomeTrans.value.trim() : "";
+    const nomeVarilux = (linha === "Varilux" && elNomeVarilux) ? elNomeVarilux.value.trim() : "";
+
+    blocoCor.classList.toggle("hidden", !usarCor);
+    if (blocoTrans) blocoTrans.classList.toggle("hidden", contato || foto !== "Trans");
+    if (foto !== "Trans" && elNomeTrans) elNomeTrans.value = "";
+    if (blocoVarilux) blocoVarilux.classList.toggle("hidden", contato || linha !== "Varilux");
+    if (linha !== "Varilux" && elNomeVarilux) elNomeVarilux.value = "";
+
+    const linhas = [];
+    const partesOS = ["OS"];
+    if (elOs.value.trim()) partesOS.push(elOs.value.trim());
+    if (letraOS) partesOS.push(letraOS);
+    linhas.push(partesOS.join(" "));
+    linhas.push("UNIDADE CURITIBA");
+    const detalhesLente = [];
+    if (bifocal) {
+      detalhesLente.push(nomeBifocal ? ("Bifocal " + nomeBifocal) : "Bifocal");
+    } else {
+      detalhesLente.push(tipo || "(não informado)");
+    }
+    if (tipo && !contato && !bifocal && !(linha && /prevent/i.test(linha))) detalhesLente.push("Prevent");
+    if (linha === "Varilux") detalhesLente.push(nomeVarilux ? ("Varilux " + nomeVarilux) : "Varilux");
+    else if (linha) detalhesLente.push(linha);
+    if (indice) detalhesLente.push(indice);
+    if (foto === "Trans") detalhesLente.push(nomeTrans ? ("Trans " + nomeTrans) : "Trans");
+    else if (foto) detalhesLente.push(foto);
+    if (acabamento) detalhesLente.push(acabamento);
+    if (usarCor && elCor.value.trim()) detalhesLente.push(elCor.value.trim());
+    if (usarCor && tingimento) detalhesLente.push(tingimento);
+    linhas.push("*Lente:* " + detalhesLente.join(" "));
+    if (!contato) linhas.push("*Tipo de armação:* " + (armação || "(não informado)"));
+    if (elObs.value.trim()) {
+      linhas.push("");
+      linhas.push("*Observação:* " + elObs.value.trim());
+    }
+
+    elMsg.value = linhas.join("\n");
+    if (elLink) elLink.href = urlWhatsapp();
+  }
+
+  elOs.addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); atualizar(); });
+  document.querySelectorAll(".mini").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const v = btn.dataset.letra;
+      letraOS = (letraOS === v) ? "" : v;
+      document.querySelectorAll(".mini").forEach(function (b) {
+        b.classList.toggle("ativo", b.dataset.letra === letraOS);
+      });
+      atualizar();
+    });
+  });
+  document.querySelectorAll('input[name="tipo"], input[name="linha"], input[name="indice"], input[name="acabamento"], input[name="foto"], input[name="armação"], input[name="tingimento"]')
+    .forEach(el => el.addEventListener("change", function () { syncRadioWasChecked(); atualizar(); }));
+  habilitarDeselecaoRadio();
+  chkCor.addEventListener("change", atualizar);
+  elCor.addEventListener("input", atualizar);
+  elObs.addEventListener("input", atualizar);
+  if (elNomeBifocal) elNomeBifocal.addEventListener("input", atualizar);
+  if (elNomeTrans) elNomeTrans.addEventListener("input", atualizar);
+  if (elNomeVarilux) elNomeVarilux.addEventListener("input", atualizar);
+  if (btnLimpar) btnLimpar.addEventListener("click", limparTudo);
+  document.querySelectorAll(".tab[data-aba]").forEach(function (btn) {
+    btn.addEventListener("click", function () { selecionarAba(btn.dataset.aba); });
+  });
+  chkSemAtraso.addEventListener("change", atualizarAtraso);
+  chkSemPrevisão.addEventListener("change", atualizarAtraso);
+  atOs.addEventListener("input", function () { this.value = this.value.replace(/\D/g, ""); atualizarAtraso(); });
+  [atVenda, atRetirada, atPrevisão].forEach(function (el) {
+    el.addEventListener("input", atualizarAtraso);
+    el.addEventListener("change", atualizarAtraso);
+  });
+  document.querySelectorAll('input[name="lab"], input[name="avisado"]').forEach(function (el) {
+    el.addEventListener("change", function () { syncRadioWasChecked(); atualizarAtraso(); });
+  });
+  if (btnLimparAtraso) btnLimparAtraso.addEventListener("click", limparAtraso);
+  atualizar();
+  atualizarAtraso();
+
+  const btnTopo = document.getElementById("btnTopo");
+  const btnFim = document.getElementById("btnFim");
+  function toggleScrollNav() {
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (btnTopo) btnTopo.classList.toggle("show", y > 220);
+    if (btnFim) btnFim.classList.toggle("show", max - y > 220);
+  }
+  window.addEventListener("scroll", toggleScrollNav, { passive: true });
+  window.addEventListener("resize", toggleScrollNav);
+  if (btnTopo) btnTopo.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  if (btnFim) btnFim.addEventListener("click", function () {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+  });
+  toggleScrollNav();
+
+  document.getElementById("foto").addEventListener("change", function (e) {
+    const file = e.target.files && e.target.files[0];
+    fotoFile = file || null;
+    const img = document.getElementById("preview");
+    if (!file) { img.style.display = "none"; return; }
+    img.src = URL.createObjectURL(file);
+    img.style.display = "block";
+  });
+
+  function mostrarToast(txt) {
+    const t = document.getElementById("toast");
+    t.textContent = txt;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function textoAtual() {
+    return abaAtual === "atraso" ? elMsgAtraso.value : elMsg.value;
+  }
+
+  async function compartilhar() {
+    const texto = textoAtual();
+    if (navigator.share) {
+      try {
+        if (abaAtual === "os" && fotoFile && navigator.canShare && navigator.canShare({ files: [fotoFile] })) {
+          await navigator.share({ files: [fotoFile], text: texto, title: "Ordem de Serviço" });
+        } else {
+          await navigator.share({ text: texto, title: abaAtual === "atraso" ? "Atrasados" : "Ordem de Serviço" });
+        }
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    abrirWhats();
+  }
+
+  function abrirWhats() {
+    window.location.href = urlWhatsappTexto(textoAtual());
+  }
+
+  async function copiar() {
+    const texto = textoAtual();
+    try {
+      await navigator.clipboard.writeText(texto);
+      mostrarToast("Texto copiado!");
+    } catch (err) {
+      const alvo = abaAtual === "atraso" ? elMsgAtraso : elMsg;
+      alvo.removeAttribute("readonly");
+      alvo.select();
+      document.execCommand("copy");
+      alvo.setAttribute("readonly", "readonly");
+      mostrarToast("Texto copiado!");
+    }
+  }
+
+  if (podeCompartilhar) {
+    btnPrimary.addEventListener("click", compartilhar);
+  } else {
+    btnPrimary.textContent = "Abrir WhatsApp";
+    btnPrimary.addEventListener("click", abrirWhats);
+  }
+
+  const themeToggle = document.getElementById("themeToggle");
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  function aplicarTema(dark) {
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("os-theme", dark ? "dark" : "light"); } catch (e) {}
+    if (metaTheme) metaTheme.setAttribute("content", dark ? "#0a2019" : "#0a2a23");
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-label", dark ? "Desativar modo noturno" : "Ativar modo noturno");
+      themeToggle.setAttribute("title", dark ? "Modo claro" : "Modo noturno");
+    }
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      aplicarTema(document.documentElement.getAttribute("data-theme") !== "dark");
+    });
+  }
+  aplicarTema(document.documentElement.getAttribute("data-theme") === "dark");
+</script>
+</body>
+</html>
+
+
+
